@@ -22,35 +22,12 @@ Rank 1 of 21 in the readmapping Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How Tamarin works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-Tamarin builds a minimizer index from the supplied reference on every run.
-It selects short sequence seeds from sliding windows, stores their reference positions and strands, and searches the same seeds in reads.
-Default seed lengths and window widths differ for Illumina, Oxford Nanopore and HiFi reads.
-The benchmark times the run.sh call, including reference loading and index construction.
-For short reads, it starts with less repetitive seeds and groups their matches by strand and approximate alignment diagonal.
-It gives priority to candidates with a compatible mate.
-Packed-base comparisons provide an initial ungapped score, with mismatch costs based on read quality.
-This packed representation treats ambiguous bases as A.
-Candidates with clipped ends that could improve the best score can receive a single-indel refinement or banded local alignment with affine gap costs.
-Candidate and refinement budgets limit the search.
-The final CIGAR extends a local alignment to the read ends with M operations; only reference-contig boundaries cause soft clipping.
-For paired reads, Tamarin estimates the insert-size distribution from confident pairs in the first batch, with a fixed fallback when too few pairs qualify.
-It scores pair orientation and distance, and can rescue a weak mate by searching nearby reference 11-mers.
-Mapping quality falls as competing candidates score closer to the best one.
-For unpaired placements, each mate has caps for repetitive or truncated searches and low alignment scores.
-For a selected pair, both mates must trigger the corresponding condition before those caps apply.
-These values are heuristic confidence scores.
-For long reads, Tamarin chains minimizer matches with bounded searches over earlier anchors.
-Missing or weak first-pass chains trigger a second pass that admits more repetitive seeds and searches farther back.
-It builds the CIGAR from read and reference distances between selected chain anchors, with read ends written as M operations.
-It does not perform base-level long-read alignment.
-If the reference and read spans between the outer anchors differ by more than 20 bases and more than 10% of that read span, it places the read as an ungapped block on the median anchor diagonal and caps mapping quality at 3.
-The benchmark measures placement by contig, strand and interval overlap; that score does not validate the inferred indel positions.
-The mapper reads the first manifest data row and writes primary records in unsorted SAM, with * in the sequence and quality fields.
-Paired reads are matched by input order.
-It silently drops incomplete trailing FASTQ records and unmatched mate tails.
-It also ignores decompressor exit status and final output-write errors.
-These are source-level limits.
-A full check of the seven evaluated outputs found that every supplied read had exactly one primary record, with no unknown names, SAM-format errors or placements outside the reference contigs.
+- May refine clipped short-read candidates by one indel or banded affine local alignment if they could beat the best score
+- Estimate insert sizes from confident first-batch pairs, using a fixed fallback when too few qualify
+- Retry weak or missing long-read chains with more repetitive seeds and searches farther back among anchors
+- Build long-read CIGARs from read and reference distances between anchors with M at read ends and no base-level alignment
+- Map ungapped at the median diagonal (MAPQ ≤3) if outer-anchor spans differ by >20 bp and >10% of the read's anchor span
+- Write primary records in unsorted SAM with * in the sequence and quality fields
 
 ## Design compared with established tools
 

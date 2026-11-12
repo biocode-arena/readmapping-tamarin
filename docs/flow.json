@@ -23,7 +23,7 @@
     {
       "id": "manifest",
       "label": "Read manifest",
-      "format": "TSV: tech, FASTQ paths",
+      "format": "TSV: technology, FASTQ paths",
       "read": true
     }
   ],
@@ -38,7 +38,7 @@
     {
       "id": "sketch",
       "title": "Sketch reference minimizers",
-      "detail": "Load inputs; take canonical minimizers with (k,w)=19,6 for Illumina, 19,12 for HiFi, 15,10 otherwise.",
+      "detail": "Load inputs; take canonical minimizers with (k,window)=19,6 for Illumina, 19,12 for HiFi, 15,10 otherwise.",
       "methods": [
         "seeding/subsampled_seeds/minimizers"
       ],

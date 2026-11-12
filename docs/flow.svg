@@ -27,8 +27,8 @@
 <rect x="16" y="136" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
 <text x="28" y="155.96" font-size="11" fill="#56657a" font-weight="600">Seeding</text>
 <text x="28" y="178.04" font-size="14" fill="#202c3a" font-weight="600">Sketch reference minimizers</text>
-<text x="28" y="198.32" font-size="12" fill="#56657a">Load inputs; take canonical minimizers with (k,w)=19,6 for Illumina,</text>
-<text x="28" y="213.32" font-size="12" fill="#56657a">19,12 for HiFi, 15,10 otherwise.</text>
+<text x="28" y="198.32" font-size="12" fill="#56657a">Load inputs; take canonical minimizers with (k,window)=19,6 for</text>
+<text x="28" y="213.32" font-size="12" fill="#56657a">Illumina, 19,12 for HiFi, 15,10 otherwise.</text>
 </g>
 <g data-stage="index">
 <rect x="16" y="249" width="448" height="74" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
@@ -114,7 +114,7 @@
 <g data-input="manifest">
 <rect x="246" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
 <text x="355" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
-<text x="355" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: tech, FASTQ paths</text>
+<text x="355" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: technology, FASTQ paths</text>
 </g>
 <g>
 <rect x="16" y="1509" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
