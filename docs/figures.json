@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": false,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Sketch reference minimizers",
+    "Index seed positions",
+    "Estimate fragment lengths",
+    "Collect read seed hits",
+    "Cluster short-read hits",
+    "Refine short-read alignments",
+    "Score mate placements",
+    "Rescue weak mates",
+    "Set short-read MAPQ",
+    "Chain long-read anchors",
+    "Retry weak chains",
+    "Project chains and set MAPQ"
+  ],
+  "tool": "Tamarin",
+  "category": "readmapping",
+  "ontology_task": "readmapping",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 47,
+  "tool_method_count": 16,
+  "ontology_outside_count": 0,
+  "ontology_alt": "Tamarin ranks 1 of 21 in readmapping (Combined 92.2, SOTA baseline 83.5). It uses 16 ontology methods; 0 are outside the reference library."
+}

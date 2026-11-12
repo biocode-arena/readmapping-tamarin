@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1573" viewBox="0 0 480 1573" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How Tamarin works</title>
+<desc id="figure-description">Tamarin, readmapping: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1572" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">Tamarin</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">readmapping · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="456" width="464" height="1029" fill="#edf2f3" rx="6" data-loop="0"/>
+<path d="M240,225 V249" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,323 V347" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,436 V484" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,573 V597" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,686 V710" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,799 V823" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,912 V936" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1025 V1049" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1138 V1162" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1251 V1275" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1364 V1388" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1477 V1509" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M125,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="reference"/>
+<path d="M355,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="manifest"/>
+<rect x="34" y="462" width="146.085" height="16" fill="#edf2f3"/>
+<path d="M27,467 A6,6 0 1,0 28,472 M27,467 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="473.96" font-size="11" fill="#56657a">For each read or read pair</text>
+<g data-stage="sketch">
+<rect x="16" y="136" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="155.96" font-size="11" fill="#56657a" font-weight="600">Seeding</text>
+<text x="28" y="178.04" font-size="14" fill="#202c3a" font-weight="600">Sketch reference minimizers</text>
+<text x="28" y="198.32" font-size="12" fill="#56657a">Load inputs; take canonical minimizers with (k,w)=19,6 for Illumina,</text>
+<text x="28" y="213.32" font-size="12" fill="#56657a">19,12 for HiFi, 15,10 otherwise.</text>
+</g>
+<g data-stage="index">
+<rect x="16" y="249" width="448" height="74" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="268.96" font-size="11" fill="#56657a" font-weight="600">Reference index</text>
+<text x="28" y="291.04" font-size="14" fill="#202c3a" font-weight="600">Index seed positions</text>
+<text x="28" y="311.32" font-size="12" fill="#56657a">Pack seed keys, positions and strands; sort key buckets for lookup.</text>
+</g>
+<g data-stage="insert">
+<rect x="16" y="347" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="366.96" font-size="11" fill="#56657a" font-weight="600">Paired end handling · If mates</text>
+<text x="28" y="389.04" font-size="14" fill="#202c3a" font-weight="600">Estimate fragment lengths</text>
+<text x="28" y="409.32" font-size="12" fill="#56657a">Map up to 2,048 first pairs; fit median and 1.4826×MAD, or use</text>
+<text x="28" y="424.32" font-size="12" fill="#56657a">400±120 bp with fewer than 100 estimates.</text>
+</g>
+<g data-stage="hits">
+<rect x="16" y="484" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="503.96" font-size="11" fill="#56657a" font-weight="600">Candidate selection</text>
+<text x="28" y="526.04" font-size="14" fill="#202c3a" font-weight="600">Collect read seed hits</text>
+<text x="28" y="546.32" font-size="12" fill="#56657a">Sketch reads; limit seed hits by frequency and budget. Long-read</text>
+<text x="28" y="561.32" font-size="12" fill="#56657a">occurrence cap: 32–1,500.</text>
+</g>
+<g data-stage="cluster">
+<rect x="16" y="597" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="616.96" font-size="11" fill="#56657a" font-weight="600">Candidate selection · If Illumina</text>
+<text x="28" y="639.04" font-size="14" fill="#202c3a" font-weight="600">Cluster short-read hits</text>
+<text x="28" y="659.32" font-size="12" fill="#56657a">Group strand-specific start diagonals: adjacent gap ≤8 bp, width</text>
+<text x="28" y="674.32" font-size="12" fill="#56657a">≤40 bp; rank by mate and seed support.</text>
+</g>
+<g data-stage="align">
+<rect x="16" y="710" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="729.96" font-size="11" fill="#56657a" font-weight="600">Base level alignment · If Illumina</text>
+<text x="28" y="752.04" font-size="14" fill="#202c3a" font-weight="600">Refine short-read alignments</text>
+<text x="28" y="772.32" font-size="12" fill="#56657a">Score +1 matches, quality-based 1–4 mismatch costs; try one gap or</text>
+<text x="28" y="787.32" font-size="12" fill="#56657a">banded local DP with gap cost 6+length.</text>
+</g>
+<g data-stage="pair">
+<rect x="16" y="823" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="842.96" font-size="11" fill="#56657a" font-weight="600">Paired end handling · If mates</text>
+<text x="28" y="865.04" font-size="14" fill="#202c3a" font-weight="600">Score mate placements</text>
+<text x="28" y="885.32" font-size="12" fill="#56657a">Score mate sums minus insert penalty ≤15; the final pair must be</text>
+<text x="28" y="900.32" font-size="12" fill="#56657a">within 17 of independent bests.</text>
+</g>
+<g data-stage="rescue">
+<rect x="16" y="936" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="955.96" font-size="11" fill="#56657a" font-weight="600">Seeding · Paired end handling · If mates</text>
+<text x="28" y="978.04" font-size="14" fill="#202c3a" font-weight="600">Rescue weak mates</text>
+<text x="28" y="998.32" font-size="12" fill="#56657a">Vote with exact 11-mers in mate windows; refine and rescore</text>
+<text x="28" y="1013.32" font-size="12" fill="#56657a">additions, with up to 8 attempts per mate.</text>
+</g>
+<g data-stage="short_mapq">
+<rect x="16" y="1049" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1068.96" font-size="11" fill="#56657a" font-weight="600">Mapping quality · If Illumina</text>
+<text x="28" y="1091.04" font-size="14" fill="#202c3a" font-weight="600">Set short-read MAPQ</text>
+<text x="28" y="1111.32" font-size="12" fill="#56657a">Convert exp(1.2×score gap) alternative weights to Phred MAPQ ≤60;</text>
+<text x="28" y="1126.32" font-size="12" fill="#56657a">finalize CIGARs and write SAM.</text>
+</g>
+<g data-stage="chain">
+<rect x="16" y="1162" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1181.96" font-size="11" fill="#56657a" font-weight="600">Candidate selection · If long reads</text>
+<text x="28" y="1204.04" font-size="14" fill="#202c3a" font-weight="600">Chain long-read anchors</text>
+<text x="28" y="1224.32" font-size="12" fill="#56657a">Use colinear DP with 64-anchor lookback; ≤5 kb steps, ≤500 bp drift;</text>
+<text x="28" y="1239.32" font-size="12" fill="#56657a">endpoint cutoff max(2k,best/8).</text>
+</g>
+<g data-stage="retry">
+<rect x="16" y="1275" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1294.96" font-size="11" fill="#56657a" font-weight="600">Candidate selection · If weak or missing</text>
+<text x="28" y="1317.04" font-size="14" fill="#202c3a" font-weight="600">Retry weak chains</text>
+<text x="28" y="1337.32" font-size="12" fill="#56657a">Retry at 1,500 hits per seed, 60,000 total hits and 200-anchor</text>
+<text x="28" y="1352.32" font-size="12" fill="#56657a">lookback; keep the best score.</text>
+</g>
+<g data-stage="long_mapq">
+<rect x="16" y="1388" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1407.96" font-size="11" fill="#56657a" font-weight="600">Mapping quality · If long reads</text>
+<text x="28" y="1430.04" font-size="14" fill="#202c3a" font-weight="600">Project chains and set MAPQ</text>
+<text x="28" y="1450.32" font-size="12" fill="#56657a">Project anchors to CIGAR; set MAPQ from chain margin, count,</text>
+<text x="28" y="1465.32" font-size="12" fill="#56657a">coverage and density (cap 60); write SAM.</text>
+</g>
+<g data-input="reference">
+<rect x="16" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
+<text x="125" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Reference</text>
+<text x="125" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g data-input="manifest">
+<rect x="246" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
+<text x="355" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
+<text x="355" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: tech, FASTQ paths</text>
+</g>
+<g>
+<rect x="16" y="1509" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1529.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read mappings</text>
+<text x="240" y="1546.96" font-size="11" fill="#56657a" text-anchor="middle">Unsorted primary SAM</text>
+</g>
+</svg>

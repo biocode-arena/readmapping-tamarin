@@ -1,0 +1,784 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "Tamarin",
+  "category": "readmapping",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/main.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "reference",
+      "label": "Reference",
+      "format": "FASTA",
+      "read": true
+    },
+    {
+      "id": "manifest",
+      "label": "Read manifest",
+      "format": "TSV: tech, FASTQ paths",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "sam",
+      "label": "Read mappings",
+      "format": "Unsorted primary SAM"
+    }
+  ],
+  "stages": [
+    {
+      "id": "sketch",
+      "title": "Sketch reference minimizers",
+      "detail": "Load inputs; take canonical minimizers with (k,w)=19,6 for Illumina, 19,12 for HiFi, 15,10 otherwise.",
+      "methods": [
+        "seeding/subsampled_seeds/minimizers"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "manifest",
+        "reference"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            8,
+            9
+          ],
+          "snippet": "\"$BIN\" \"$1\" \"$2\" \"$3\" \"$THREADS\" && exit 0"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2236,
+            2242
+          ],
+          "snippet": "FILE* f = fopen(manp.c_str(), \"rb\");"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2268,
+            2285
+          ],
+          "snippet": "files.push_back(y[0] == '/' ? y : dir + y);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2289,
+            2301
+          ],
+          "snippet": "bool is_long = !(tech == \"illumina\");"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2310,
+            2320
+          ],
+          "snippet": "load_ref(refp.c_str());"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            219,
+            255
+          ],
+          "snippet": "if (cnt >= w && bh[mins] != ~0ULL && bp[mins] != last) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            289,
+            295
+          ],
+          "snippet": "sketch(G.seq.data() + x.a, x.b - x.a, ix, [&](u64 h, i64 pos, u8 st) {"
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "title": "Index seed positions",
+      "detail": "Pack seed keys, positions and strands; sort key buckets for lookup.",
+      "methods": [
+        "reference_index/seed_hash_table/kmer_position_table"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            294,
+            294
+          ],
+          "snippet": "if (p >= x.cs && p < x.ce) v.push_back((h << pb) | ((u64)p << 1) | st);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            337,
+            348
+          ],
+          "snippet": "if (hi - lo > 1) std::sort(ent + lo, ent + hi);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            164,
+            194
+          ],
+          "snippet": "lo = std::lower_bound(lo, hi, h << posbits);"
+        }
+      ]
+    },
+    {
+      "id": "insert",
+      "title": "Estimate fragment lengths",
+      "detail": "Map up to 2,048 first pairs; fit median and 1.4826×MAD, or use 400±120 bp with fewer than 100 estimates.",
+      "methods": [
+        "paired_end_handling/insert_size_model/insert_size_estimated_from_data"
+      ],
+      "condition": "If mates",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2289,
+            2290
+          ],
+          "snippet": "bool paired = !is_long && files.size() >= 2;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2313,
+            2316
+          ],
+          "snippet": "int nrec = is_long ? 32 : 2048;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2340,
+            2345
+          ],
+          "snippet": "estimate_insert(first1, first2, nt);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1795,
+            1809
+          ],
+          "snippet": "seed_cands(r1, tb.A, tb);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1811,
+            1823
+          ],
+          "snippet": "double sd = 1.4826 * dev[dev.size() / 2];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1825,
+            1827
+          ],
+          "snippet": "double hw = std::max(6.0 * g_sd, 40.0);"
+        }
+      ]
+    },
+    {
+      "id": "hits",
+      "title": "Collect read seed hits",
+      "detail": "Sketch reads; limit seed hits by frequency and budget. Long-read occurrence cap: 32–1,500.",
+      "methods": [
+        "candidate_selection/seed_frequency_control/high_occurrence_seed_filter"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1057,
+            1078
+          ],
+          "snippet": "sketch(rd.c[0].data(), L, IDX, [&](u64 h, i64 pos, u8 st) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1084,
+            1094
+          ],
+          "snippet": "s.n <= (u32)P_OCC_LOW || tot + s.n <= (u64)P_CHEAP"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1988,
+            2008
+          ],
+          "snippet": "sketch(tb.lc.data(), L, IDX, [&](u64 h, i64 pos, u8 st) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2018,
+            2035
+          ],
+          "snippet": "cap = std::min((u32)L_CAP2, std::max(cap, occ[kth]));"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1851,
+            1871
+          ],
+          "snippet": "if (acc + o > budget) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1834,
+            1835
+          ],
+          "snippet": "static int L_CAP1 = 32, L_CAP2 = 1500, L_LOOK = 64, L_LOOK2 = 200, L_MAXGAP = 5000, L_BW = 500;"
+        }
+      ]
+    },
+    {
+      "id": "cluster",
+      "title": "Cluster short-read hits",
+      "detail": "Group strand-specific start diagonals: adjacent gap ≤8 bp, width ≤40 bp; rank by mate and seed support.",
+      "methods": [
+        "candidate_selection/anchor_chaining/diagonal_clustering"
+      ],
+      "condition": "If Illumina",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1113,
+            1137
+          ],
+          "snippet": "if (d - prev > 8 || d - d0 > 40) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1649,
+            1651
+          ],
+          "snippet": "mark_pairs(tb.tmp, r1.L, tb.tmp2, r2.L);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1183,
+            1192
+          ],
+          "snippet": "((u64)(cs[i].paired ? 0 : 1) << 60) | ((u64)(0xFFFFFF - std::min(cs[i].nseed, 0xFFFFFF)) << 32)"
+        }
+      ]
+    },
+    {
+      "id": "align",
+      "title": "Refine short-read alignments",
+      "detail": "Score +1 matches, quality-based 1–4 mismatch costs; try one gap or banded local DP with gap cost 6+length.",
+      "methods": [
+        "base_level_alignment/gap_cost_model/affine_gap",
+        "base_level_alignment/substitution_scoring/quality_aware_mismatch_penalty",
+        "base_level_alignment/dp_strategy/window_alignment"
+      ],
+      "condition": "If Illumina",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            537,
+            537
+          ],
+          "snippet": "static int P_MA = 1, P_GO = 6, P_GE = 1, P_UNPAIRED = 17;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            572,
+            582
+          ],
+          "snippet": "pn = q >= 25 ? 4 : q >= 17 ? 3 : q >= 10 ? 2 : 1;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1202,
+            1206
+          ],
+          "snippet": "eval_ungapped(rd, c);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1214,
+            1232
+          ],
+          "snippet": "ndp += run_dp(rd, c, tb, best);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            954,
+            973
+          ],
+          "snippet": "if (!split_align(rd, c, D1, D2, tb)) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            865,
+            867
+          ],
+          "snippet": "const int gpen = P_GO + P_GE * (t < 0 ? -t : t);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            707,
+            725
+          ],
+          "snippet": "int h = Hp[b] + ((rrow[b] == qi && qi < 4) ? P_MA : -pi);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1010,
+            1014
+          ],
+          "snippet": "band_align(rd, t, lo, hi, tb, nullptr);"
+        }
+      ]
+    },
+    {
+      "id": "pair",
+      "title": "Score mate placements",
+      "detail": "Score mate sums minus insert penalty ≤15; the final pair must be within 17 of independent bests.",
+      "methods": [
+        "paired_end_handling/pair_scoring/additive_pair_score"
+      ],
+      "condition": "If mates",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1385,
+            1388
+          ],
+          "snippet": "return p > 15 ? 15 : (int)p;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1430,
+            1443
+          ],
+          "snippet": "int s = a.score + b.score - ins_pen(isz);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1664,
+            1666
+          ],
+          "snippet": "do_pair(A, B, tb, bi, bj, bs);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1696,
+            1696
+          ],
+          "snippet": "bool paired = (bi >= 0 && bs >= bestA + bestB - P_UNPAIRED);"
+        }
+      ]
+    },
+    {
+      "id": "rescue",
+      "title": "Rescue weak mates",
+      "detail": "Vote with exact 11-mers in mate windows; refine and rescore additions, with up to 8 attempts per mate.",
+      "methods": [
+        "seeding/fixed_length_exact_seeds/fixed_length_kmers",
+        "paired_end_handling/mate_recovery/windowed_mate_rescue"
+      ],
+      "condition": "If mates",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            539,
+            539
+          ],
+          "snippet": "static int P_MAXDP = 10, P_NRESC = 8, P_MAXUNP = 160;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            544,
+            544
+          ],
+          "snippet": "static const int KR = 11;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1276,
+            1288
+          ],
+          "snippet": "km = ((km << 2) | c[i]) & mask;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1299,
+            1311
+          ],
+          "snippet": "d0 = a.es + g_minins - Lm;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1328,
+            1347
+          ],
+          "snippet": "if (d >= d0 && d <= d1) votes[d - d0]++;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1364,
+            1366
+          ],
+          "snippet": "if (c.qs >= P_CLIPMIN || Lm - c.qe >= P_CLIPMIN) run_dp(m, c, tb);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1671,
+            1677
+          ],
+          "snippet": "if (j >= 0 && B[j].score >= bestB - 5) continue;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1689,
+            1694
+          ],
+          "snippet": "do_pair(A, B, tb, bi, bj, bs);"
+        }
+      ]
+    },
+    {
+      "id": "short_mapq",
+      "title": "Set short-read MAPQ",
+      "detail": "Convert exp(1.2×score gap) alternative weights to Phred MAPQ ≤60; finalize CIGARs and write SAM.",
+      "methods": [
+        "mapping_quality/probabilistic_model/candidate_posterior"
+      ],
+      "condition": "If Illumina",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            541,
+            541
+          ],
+          "snippet": "static double P_LAMBDA = 1.2, P_TRUNCMUL = 1.0, P_TRUNCADD = 0.0;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1449,
+            1453
+          ],
+          "snippet": "double perr = others / (1.0 + others);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1703,
+            1719
+          ],
+          "snippet": "if (d > -40) o1 += exp(lam * d);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1753,
+            1755
+          ],
+          "snippet": "if (i1 >= 0) final_aln(r1, A[i1], tb, f1);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1776,
+            1777
+          ],
+          "snippet": "sam_record(out, *r1.rec, fg1, &f1, mq1, &f2, true);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2390,
+            2397
+          ],
+          "snippet": "sam_record(out, r, f.ok ? (f.rev ? 16 : 0) : 4, &f, mq, nullptr, false);"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "title": "Chain long-read anchors",
+      "detail": "Use colinear DP with 64-anchor lookback; ≤5 kb steps, ≤500 bp drift; endpoint cutoff max(2k,best/8).",
+      "methods": [
+        "candidate_selection/anchor_chaining/colinear_chaining_dp",
+        "candidate_selection/candidate_screening/relative_score_cutoff"
+      ],
+      "condition": "If long reads",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1834,
+            1834
+          ],
+          "snippet": "static int L_CAP1 = 32, L_CAP2 = 1500, L_LOOK = 64, L_LOOK2 = 200, L_MAXGAP = 5000, L_BW = 500;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1898,
+            1917
+          ],
+          "snippet": "int sc = f[j] + (int)std::min<i64>(std::min(dr, dq), k) - g_gapcost[g];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1933,
+            1954
+          ],
+          "snippet": "if (f[idx] < std::max(2 * k, bestsc / 8)) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2035,
+            2035
+          ],
+          "snippet": "bool ok = long_chain(tb, L, cap, 400000, L_LOOK, 1 << 30, P, s2);"
+        }
+      ]
+    },
+    {
+      "id": "retry",
+      "title": "Retry weak chains",
+      "detail": "Retry at 1,500 hits per seed, 60,000 total hits and 200-anchor lookback; keep the best score.",
+      "methods": [
+        "candidate_selection/seed_frequency_control/repeat_seed_rescue"
+      ],
+      "condition": "If weak or missing",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1834,
+            1835
+          ],
+          "snippet": "static i64 L_BUDGET2 = 60000;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1972,
+            1979
+          ],
+          "snippet": "if (qspan * 10 < (i64)L * 7) return true;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2037,
+            2049
+          ],
+          "snippet": "if (!ok || chain_weak(tb, P, L)) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2042,
+            2047
+          ],
+          "snippet": "bool ok2 = long_chain(tb, L, (u32)L_CAP2, L_BUDGET2, L_LOOK2, 80, P2, s22);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2043,
+            2049
+          ],
+          "snippet": "if (ok2 && P2.score >= sc1) {"
+        }
+      ]
+    },
+    {
+      "id": "long_mapq",
+      "title": "Project chains and set MAPQ",
+      "detail": "Project anchors to CIGAR; set MAPQ from chain margin, count, coverage and density (cap 60); write SAM.",
+      "methods": [
+        "mapping_quality/chain_margin/chain_score_ratio_with_anchor_count"
+      ],
+      "condition": "If long reads",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2060,
+            2070
+          ],
+          "snippet": "double ratio = (double)s2 / (double)std::max(1, P.score);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2061,
+            2067
+          ],
+          "snippet": "if (P.n < 10) q *= P.n / 10.0;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2086,
+            2094
+          ],
+          "snippet": "mq = std::min(mq, 3);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2096,
+            2112
+          ],
+          "snippet": "i64 dq = q - lq, dr = rr - lr;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2114,
+            2138
+          ],
+          "snippet": "if (!cigar_finish(ops, start, ctg, cig, pos, endpos)) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2129,
+            2131
+          ],
+          "snippet": "append_int(out, mq);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            2401,
+            2402
+          ],
+          "snippet": "fwrite(out.data(), 1, out.size(), fo);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "sketch"
+    ],
+    [
+      "index"
+    ],
+    [
+      "insert"
+    ],
+    [
+      "hits"
+    ],
+    [
+      "cluster"
+    ],
+    [
+      "align"
+    ],
+    [
+      "pair"
+    ],
+    [
+      "rescue"
+    ],
+    [
+      "short_mapq"
+    ],
+    [
+      "chain"
+    ],
+    [
+      "retry"
+    ],
+    [
+      "long_mapq"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 3,
+      "last_row": 11,
+      "label": "For each read or read pair"
+    }
+  ],
+  "bypass": []
+}
